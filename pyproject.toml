@@ -1,5 +1,5 @@
 [project]
-name = "submitit-nowait-launcher"
+name = "hydra-submitit-nowait-launcher"
 version = "0.1.0"
 description = "A fork of the submitit-launcher that dispatches slurm jobs via fire-and-forget."
 readme = "README.md"

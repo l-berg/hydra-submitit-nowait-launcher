@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from hydra.core.singleton import Singleton
-from hydra.core.utils import JobReturn, filter_overrides, run_job, setup_globals
+from hydra.core.utils import JobReturn, filter_overrides, run_job, setup_globals, JobStatus
 from hydra.plugins.launcher import Launcher
 from hydra.types import HydraContext, TaskFunction
 from omegaconf import DictConfig, OmegaConf, open_dict
@@ -143,7 +143,20 @@ class BaseSubmititNoWaitLauncher(Launcher):
             )
 
         jobs = executor.map_array(self, *zip(*job_params))
-        return [j.results()[0] for j in jobs]
+
+        job_ids = [j.job_id for j in jobs]
+        log.info(f"\x1b[32mSuccessfully submitted {len(jobs)} jobs to {self._EXECUTOR}!\x1b[0m")
+        log.info(f"Job IDs: {job_ids}")
+        log.info("Returning immediately without waiting for job completion.")
+
+        return [
+            JobReturn(
+                overrides=list(overrides),
+                status=JobStatus.COMPLETED,
+                _return_value=None,
+            )
+            for j, overrides in zip(jobs, job_overrides)
+        ]
 
 
 class LocalNoWaitLauncher(BaseSubmititNoWaitLauncher):
